@@ -1,0 +1,10 @@
+# Interpretation and deployment limits
+
+- The pilot covers one verified boundary mutation. There is no representative corpus of labelled false PIT kills. A suspected false kill requires review.
+- A variable original can reflect controlled changes in conditions. It does not prove a naturally flaky test. Fault fixtures simulate local exceptions. They do not reproduce a real service outage or random operating-system failure.
+- PIT integration targets 1.17.4. The selector parser handles ordinary zero-argument Jupiter tests. Parameterized, dynamic and custom-engine tests need additional work. A killed mutant uses one reported killing test. The survivor probe takes the first passing test and may not reach the mutant.
+- An original and mutant hash check proves which class bytes were supplied to the JVM. It does not prove the edited instruction executed. The editor shows bytecode and the original source. Generating exact Java source for an arbitrary bytecode mutation is outside this release.
+- The optional approved project path is for trusted development fixtures using the same Maven and classpath conventions. The single worker, local session store and in-memory queue assume one backend instance. Compose restricts the worker network and filesystem. Native mode lacks those container restrictions.
+- The app stores structured evidence and assessment snapshots. Temporary class files, raw PIT HTML and build logs are discarded after worker jobs. The standalone research runner writes private files separately. Clusters and source snapshots use JSON rather than their own catalogs.
+- Interactive history shows the latest 100 jobs. The API supports more pages. There is no background retention scheduler, automated calibration or distributed scheduling. The UI connects configuration, monitoring and bytecode investigation through separate views.
+- Flyway warns that the selected MySQL 8.4 release is newer than its tested range. Both migrations passed in verification. Before a production deployment review TLS, rate limiting, account recovery, backup, audit controls, package versions and worker isolation.
