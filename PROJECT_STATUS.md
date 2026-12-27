@@ -32,3 +32,7 @@
 Cloud localhost returned 200 for React on 5173, Spring /api/health and Swagger on 8090, FastAPI /health and /docs on 8100 and worker /health on 8091. MySQL accepted an authenticated query on port 3306. Cloud uses alternate API ports because the standard ports are reserved. Local scripts use the defaults in .env.example. Cloud sessions and data are temporary. New installations start with no synthetic result records.
 
 See [limitations](documentation/LIMITATIONS.md) and [future work](documentation/FUTURE_WORK.md). Full startup on a physical Windows machine with Docker Desktop remains unverified. Administrator-approved external projects are limited to the documented fixture conventions. Long-term evaluation needs independent projects and labelled false kills. The repository includes a copyright notice pending the owner's choice of redistribution license.
+
+## Publication checks
+
+The application and documentation at 1c35102 passed [all five CI jobs](https://github.com/aniruddho13/MutationTruth/actions/runs/52111952351). The subsequent verification update refreshes the GitHub setup actions and adds tests/fixtures.py. Locally this test ran all 12 modes on both class variants and rejected a mismatched expected digest. A second Chromium flow registered a new user, created a project, started a five-pair job, selected two mutants and verified ten further pairs against both hashes. The temporary project and its records were deleted through the UI.

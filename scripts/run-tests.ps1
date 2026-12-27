@@ -8,6 +8,8 @@ foreach ($sample in Get-ChildItem sample-projects -Directory) {
     & .\mvnw.cmd -B -ntp -f $sample.FullName test org.pitest:pitest-maven:mutationCoverage
     if ($LASTEXITCODE) { throw "PIT failed in $sample" }
 }
+py -3 tests/fixtures.py
+if ($LASTEXITCODE) { throw "Replay fixture checks failed" }
 py -3 -m pytest -q analysis-service mutation-engine
 if ($LASTEXITCODE) { throw 'Python tests failed' }
 Push-Location frontend
