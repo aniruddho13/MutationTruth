@@ -1,0 +1,15 @@
+.git
+**/.git
+**/target
+**/__pycache__
+**/node_modules
+**/dist
+**/.venv
+**/.pytest_cache
+**/manifest.json
+**/variants
+**/result.json
+.env*
+reports
+documentation
+.runtime
