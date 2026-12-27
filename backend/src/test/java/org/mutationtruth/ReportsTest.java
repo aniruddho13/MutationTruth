@@ -9,6 +9,18 @@ import org.junit.jupiter.api.Test;
 
 class ReportsTest {
   @Test
+  void sameNameDoesNotDoubleCount() {
+    var json = new ObjectMapper();
+    var pop = json.createArrayNode();
+    var summary = json.createObjectNode();
+    pop.addObject().put("status", "NO_COVERAGE").put("classification", "NO_COVERAGE");
+    pop.addObject().put("status", "KILLED").put("classification", "INCONCLUSIVE");
+    Jobs.addCounts(summary, pop);
+    assertEquals(1, summary.path("NO_COVERAGE").asInt());
+    assertEquals(1, summary.path("INCONCLUSIVE").asInt());
+  }
+
+  @Test
   void preservesPairsAndUnknowns() throws Exception {
     var run =
         new ObjectMapper()

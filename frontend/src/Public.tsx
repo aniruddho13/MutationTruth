@@ -15,7 +15,7 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { api, client, error } from "./data";
+import { api, client, error, defaults, refresh, type Project } from "./data";
 export const repo = "https://github.com/aniruddho13/MutationTruth";
 export function Brand() {
   return (
@@ -238,7 +238,7 @@ export function Auth({ registering = false }) {
               );
               client.clear();
               client.setQueryData(["/auth/me"], r.data);
-              go("/dashboard");
+              go(location.search === "?demo=1" ? "/learn" : "/dashboard");
             } catch (e) {
               error(e);
             }
@@ -263,10 +263,64 @@ export function Auth({ registering = false }) {
             {registering ? "Create account" : "Sign in"} <ArrowRight />
           </button>
         </form>
-        <Link className="link" to={registering ? "/login" : "/register"}>
+        <Link
+          className="link"
+          to={(registering ? "/login" : "/register") + location.search}
+        >
           {registering ? "Already registered? Sign in" : "Create an account"}
         </Link>
       </article>
+    </div>
+  );
+}
+function Demo() {
+  const go = useNavigate();
+  const [pending, setPending] = useState(false);
+  async function start(mode: string) {
+    setPending(true);
+    try {
+      const { data: projects } = await api.get<Project[]>("/projects");
+      const grade =
+        projects.find((p) => !p.archived && p.sample === "grade") ||
+        (
+          await api.post("/projects", {
+            name: "Boundary demo " + Date.now(),
+            sample: "grade",
+          })
+        ).data;
+      const result = await api.post("/experiments", {
+        ...defaults,
+        projectId: grade.id,
+        mode,
+        probability: 30,
+      });
+      await refresh();
+      go("/monitor/" + result.data.id);
+    } catch (e) {
+      if ((e as any)?.response?.status === 401) go("/login?demo=1");
+      else error(e);
+    } finally {
+      setPending(false);
+    }
+  }
+  return (
+    <div className="space-y-4">
+      <p>
+        Sign in to run ten pairs at 40. A grade project will be created if
+        needed.
+      </p>
+      <div className="actions">
+        <button
+          disabled={pending}
+          className="btn"
+          onClick={() => start("stable")}
+        >
+          Run stable pairs
+        </button>
+        <button disabled={pending} onClick={() => start("network")}>
+          Simulate network failures · 30%
+        </button>
+      </div>
     </div>
   );
 }
@@ -334,6 +388,7 @@ export function Learn({ research = false }) {
             boundary. Repeat with the network condition to see what happens when
             a shared failure masks the difference.
           </p>
+          <Demo />
           <h2>3. Read the evidence</h2>
           <p>
             The observed score divides killed mutants by killed plus survived. A

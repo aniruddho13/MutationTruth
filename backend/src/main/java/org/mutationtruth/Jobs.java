@@ -149,6 +149,14 @@ class Jobs {
             id);
   }
 
+  static void addCounts(ObjectNode summary, JsonNode population) {
+    for (var m : population) {
+      String status = m.path("status").asText(), assessment = m.path("classification").asText();
+      summary.put(status, 1 + summary.path(status).asInt());
+      if (!status.equals(assessment)) summary.put(assessment, 1 + summary.path(assessment).asInt());
+    }
+  }
+
   void assess(long id, JsonNode cfg) {
     s.stage(id, "Comparing paired outcomes and failure fingerprints");
     var mutants = s.mutants(id);
@@ -190,11 +198,7 @@ class Jobs {
     }
     var summary = (ObjectNode) call(analysis + "/reliability", pop);
     summary.put("total", mutants.size()).put("pairs", pairs.size());
-    for (var m : pop)
-      for (String field : List.of("status", "classification")) {
-        String k = m.get(field).asText();
-        summary.put(k, 1 + summary.path(k).asInt());
-      }
+    addCounts(summary, pop);
     s.finish(id, mutants, results, summary, call(analysis + "/cluster-failures", failures));
   }
 }

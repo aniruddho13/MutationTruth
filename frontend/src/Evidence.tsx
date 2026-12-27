@@ -89,7 +89,7 @@ function Explorer({ run }: { run: Detail }) {
         <button
           className="btn"
           disabled={!keys.length || keys.length > 20}
-          onClick={() => launch({ ...run.config, keys }, go)}
+          onClick={() => launch({ ...run.config, replayOf: run.id, keys }, go)}
         >
           Replay {keys.length} selected
         </button>
@@ -200,7 +200,9 @@ function Inspector({ run, m }: { run: Detail; m: Mutant }) {
             <button
               className="btn"
               disabled={!m.test || !m.mutantHash}
-              onClick={() => launch({ ...run.config, keys: [m.key] }, go)}
+              onClick={() =>
+                launch({ ...run.config, replayOf: run.id, keys: [m.key] }, go)
+              }
             >
               <RotateCcw />
               Replay mutant

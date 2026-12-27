@@ -45,3 +45,19 @@ jobs:
         run: docker compose logs --tail 100 backend worker analysis frontend
       - if: always()
         run: docker compose down
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21', cache: maven}
+      - name: Validate PowerShell and run the grade fixture
+        shell: pwsh
+        run: |
+          foreach ($file in Get-ChildItem scripts/*.ps1) {
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$parseErrors)
+            if ($parseErrors) { throw $parseErrors }
+          }
+          .\mvnw.cmd -B -ntp -f sample-projects/grade test org.pitest:pitest-maven:mutationCoverage
+          if ($LASTEXITCODE) { throw 'PIT failed on Windows' }

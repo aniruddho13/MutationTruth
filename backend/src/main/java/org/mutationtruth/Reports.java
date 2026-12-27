@@ -263,7 +263,9 @@ class Reports {
           v(p, "key"),
           v(p, "test"),
           i,
-          !p.hasNonNull("original_first") ? "N/A" : p.path("original_first").asBoolean() ? "Original" : "Mutant",
+          !p.hasNonNull("original_first")
+              ? "N/A"
+              : p.path("original_first").asBoolean() ? "Original" : "Mutant",
           v(o, "outcome"),
           v(m, "outcome"),
           v(p, "cell"),

@@ -103,6 +103,7 @@ export function Dashboard({ runs }: { runs: Run[] }) {
                   <ResponsiveContainer width="100%" height={210}>
                     <PieChart>
                       <Pie
+                        isAnimationActive={false}
                         data={dist}
                         dataKey="value"
                         innerRadius="62%"
@@ -132,6 +133,7 @@ export function Dashboard({ runs }: { runs: Run[] }) {
                   <XAxis dataKey="id" />
                   <YAxis domain={[0, 100]} width={42} unit="%" />
                   <Line
+                    isAnimationActive={false}
                     dataKey="reliability"
                     stroke="#13c9bb"
                     strokeWidth={3}
@@ -150,6 +152,7 @@ export function Dashboard({ runs }: { runs: Run[] }) {
               "Replay coverage": pct(d.scores.replayCoverage),
               "Unresolved kills": d.scores.unresolved,
               "Suspected false": d.suspected,
+              "Suspicion rate": pct(d.scores.suspected),
               Inconclusive: d.inconclusive,
               "Active jobs": d.active,
               "Mean time (s)": d.seconds,
@@ -497,6 +500,7 @@ export function Lab() {
       projectId: p?.id || 0,
       keys: [],
       ...copy.data?.config,
+      replayOf: copy.data?.id,
     });
   }, [projects.data, settings.data, copy.data, params]);
   if (!active?.length)
@@ -528,6 +532,7 @@ export function Lab() {
                   testClass: "",
                   keys: [],
                   projectId: +e.target.value,
+                  replayOf: undefined,
                 });
               }}
             >

@@ -74,7 +74,7 @@ def verdict(e, c, shared, consistent, flaky, environment):
         "TIMEOUT" in (p.original.outcome, p.mutant.outcome) for p in e.pairs
     ):
         return "TIMEOUT", "A timeout interrupted measurement. Review the time budget."
-    if e.status not in ("KILLED", "SURVIVED") or any(
+    if e.status not in ("KILLED", "SURVIVED", "UNREPORTED") or any(
         "ERROR" in (p.original.outcome, p.mutant.outcome) for p in e.pairs
     ):
         return (

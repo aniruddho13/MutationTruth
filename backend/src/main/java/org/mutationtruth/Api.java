@@ -131,9 +131,29 @@ class Api {
     if (project.path("archived").asBoolean())
       throw new ResponseStatusException(CONFLICT, "Restore the project first");
     config.set("sample", project.get("sample"));
+    config.remove("expected");
     if (config.toString().length() > 5000
         || config.path("minimum").asInt(5) < 3
         || config.path("minimum").asInt(5) > 100) throw new IllegalArgumentException();
+    if (config.hasNonNull("replayOf") && config.path("keys").size() > 0) {
+      long previous = config.path("replayOf").asLong();
+      if (s.run(p.getName(), previous).path("project_id").asLong() != projectId)
+        throw new ResponseStatusException(BAD_REQUEST, "Replay requires the same project");
+      var expected = config.putObject("expected");
+      var candidates = s.mutants(previous);
+      for (var key : config.get("keys")) {
+        var row =
+            candidates.stream()
+                .filter(m -> m.path("key").equals(key))
+                .findFirst()
+                .orElseThrow(IllegalArgumentException::new);
+        expected
+            .putObject(key.asText())
+            .put("originalHash", row.path("originalHash").asText())
+            .put("mutantHash", row.path("mutantHash").asText())
+            .put("test", row.path("test").asText());
+      }
+    }
     jobs.call(jobs.worker + "/validate", config);
     return Map.of("id", jobs.enqueue(projectId, config));
   }

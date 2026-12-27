@@ -7,7 +7,6 @@ from types import SimpleNamespace
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "mutation-engine"))
 import replay
-from time import monotonic
 import subprocess
 
 grade = root / "sample-projects/grade"
@@ -36,8 +35,18 @@ for split, n, base in [("calibration", 5, 1009), ("evaluation", 30, 9001)]:
     for i, mode in enumerate(modes):
         for method in ["testPassBoundary", "abovePass"]:
             file = out / f"{split}-{mode}-{method}.jsonl"
-            if file.exists() and len(file.read_text().splitlines()) == n:
-                continue
+            if file.exists():
+                old = [json.loads(line) for line in file.read_text().splitlines()]
+                if len(old) == n and all(
+                    r["key"] == mutant["key"]
+                    and r["cell"] != "X"
+                    and all(
+                        r[v]["loaded"] == mutant[v + "Hash"]
+                        for v in ("original", "mutant")
+                    )
+                    for r in old
+                ):
+                    continue
             cfg = SimpleNamespace(
                 mode=mode,
                 seed=base + 2 * i + int(method == "abovePass"),

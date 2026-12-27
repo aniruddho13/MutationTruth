@@ -36,6 +36,7 @@ export type Config = {
   probability: number;
   testClass: string;
   keys: string[];
+  replayOf?: number;
 };
 export const defaults: Config = {
   projectId: 0,

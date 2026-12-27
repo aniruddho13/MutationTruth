@@ -29,6 +29,7 @@ class Job(BaseModel):
     timeout: int = Field(10, ge=1, le=60)
     keys: list[str] = Field(default=[], max_length=20)
     testClass: str = ""
+    expected: dict[str, dict[str, str]] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def validate_job(self):
@@ -188,6 +189,19 @@ def execute(cfg, stop):
                     selectable.append(m)
         selected = selectable[: cfg.budget] if not cfg.keys else selectable
         for m in selected:
+            expected = cfg.expected.get(m["key"])
+            if expected:
+                if any(m.get(k) != expected[k] for k in ("originalHash", "mutantHash")):
+                    raise ValueError(
+                        "Replay rejected. Class bytes have changed since the selected run."
+                    )
+                if expected["test"] not in {
+                    t["test"] for t in tests if t["outcome"] == "PASS"
+                }:
+                    raise ValueError(
+                        "The requested test is no longer present in the original suite."
+                    )
+                m["test"] = expected["test"]
             for side, base in [
                 ("original", "target/classes"),
                 ("mutant", "variants/" + m["key"]),
