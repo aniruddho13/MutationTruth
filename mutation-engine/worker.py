@@ -127,3 +127,7 @@ def submit(job:int,config:Job):
             active.pop(job,None)
             lock.release()
     return StreamingResponse(stream(),media_type="application/x-ndjson")
+
+@app.post("/validate")
+def validate(config:Job):
+    return {"valid":True}
